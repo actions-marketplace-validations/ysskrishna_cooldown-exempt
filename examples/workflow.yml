@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: ysskrishna/cooldown-exempt@v0
+      - uses: ysskrishna/cooldown-exempt@v1
         with:
           fail-on: blocked
           sarif-output: cooldown-exempt.sarif
