@@ -1,4 +1,4 @@
-# Contributing to cooldown-exempt
+# Contributing to Cooldown Exempt
 
 Thank you for your interest in contributing to `cooldown-exempt`! This document explains how to set up the project and submit changes.
 

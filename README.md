@@ -1,4 +1,4 @@
-# cooldown-exempt
+# Cooldown Exempt
 
 [![CI](https://github.com/ysskrishna/cooldown-exempt/actions/workflows/ci.yml/badge.svg)](https://github.com/ysskrishna/cooldown-exempt/actions/workflows/ci.yml)
 [![GitHub release](https://img.shields.io/github/v/release/ysskrishna/cooldown-exempt)](https://github.com/ysskrishna/cooldown-exempt/releases)
