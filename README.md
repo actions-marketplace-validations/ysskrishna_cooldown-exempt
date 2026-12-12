@@ -195,7 +195,7 @@ COOLDOWN_EXEMPT_LIVE=1 uv run pytest tests/test_live.py tests/test_live_uv.py   
 uv build
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow. Releases are published to PyPI by [publish.yml](.github/workflows/publish.yml) through trusted publishing when a `vX.Y.Z` tag matching `__version__` is pushed.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow. Releases are published to PyPI by [publish.yml](.github/workflows/publish.yml) through trusted publishing when you push a `vX.Y.Z` tag for the version in `pyproject.toml`.
 
 ## Project links
 
