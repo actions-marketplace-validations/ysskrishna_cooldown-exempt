@@ -210,7 +210,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow. Releases are published 
 
 ## Built and maintained by
 
-cooldown-exempt is built and maintained by:
+Cooldown Exempt is built and maintained by:
 
 | | Name | GitHub | Role |
 |---|------|--------|------|
