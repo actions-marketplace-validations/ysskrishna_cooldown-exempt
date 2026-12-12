@@ -1,5 +1,5 @@
 name: cooldown-exempt
-description: "Find security fixes your uv dependency cooldown is hiding and propose the narrowest exclude-newer-package exemption for each."
+description: "Find security fixes your uv dependency cooldown hides and propose the narrowest exclude-newer-package exemption for each."
 author: ysskrishna
 branding:
   icon: shield
