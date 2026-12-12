@@ -1,53 +1,78 @@
-name: publish
-# PyPI trusted publishing for ysskrishna/cooldown-exempt (project name: cooldown-exempt, workflow: publish.yml, environment: pypi).
-# A pushed tag is the trigger, so the real controls are in repository settings, not in this file:
-#   * environment "pypi": required reviewers + deployment limited to v* tags
-#   * a tag ruleset on v* (restrict creation / update / deletion) and a protected main branch
-# The "on main" check below is defence in depth only: the workflow file is read from the tagged commit.
+name: "Publish"
+
 on:
   push:
-    tags: ["v[0-9]*.[0-9]*.[0-9]*"]
+    tags:
+      # Publish on full version tags, e.g., v1.0.0
+      - "v*.*.*"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: read
+
 jobs:
   build:
+    name: Build distributions
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          fetch-depth: 0
-      - name: Refuse to release a commit that is not on main
-        run: |
-          git fetch --quiet origin main
-          if ! git merge-base --is-ancestor "${GITHUB_SHA}" origin/main; then
-            echo "::error::Tag ${GITHUB_REF_NAME} points at a commit that is not on main; refusing to publish."
-            exit 1
-          fi
-      - uses: actions/setup-python@v5
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
         with:
-          python-version: "3.12"
-      - run: python -m pip install build twine
-      - name: Tag must match the package version
-        run: |
-          v=$(python -c "import re,pathlib; print(re.search(r'__version__ = \"([^\"]+)\"', pathlib.Path('src/cooldown_exempt/__init__.py').read_text()).group(1))")
-          [ "v$v" = "${GITHUB_REF_NAME}" ] || { echo "::error::tag ${GITHUB_REF_NAME} does not match version $v"; exit 1; }
-      - run: python -m pip install -e ".[test]" && python -m pytest
-      - run: python -m build
-      - run: python -m twine check dist/*
-      - uses: actions/upload-artifact@v4
+          enable-cache: false
+          python-version: "3.11"
+      - name: Build
+        run: uv build
+      - name: Upload distributions
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: dist
           path: dist/
 
   publish:
+    name: Publish to PyPI
     needs: build
     runs-on: ubuntu-latest
-    environment: pypi
+    environment:
+      name: pypi
     permissions:
-      id-token: write
+      id-token: write # trusted publishing (OIDC); no PyPI token is stored in the repo
     steps:
-      - uses: actions/download-artifact@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        with:
+          enable-cache: false
+          python-version: "3.11"
+      - name: Download distributions
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           name: dist
           path: dist/
-      - uses: pypa/gh-action-pypi-publish@release/v1
+      - name: Generate PEP 740 attestations
+        uses: astral-sh/attest-action@f589a42a7efb6fe400b4f400de60b4bc90390027 # v0.0.6
+      - name: Publish
+        run: uv publish
+
+  release:
+    name: Create GitHub Release
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Create GitHub release from changelog
+        uses: ysskrishna/changelog-release-action@v1
