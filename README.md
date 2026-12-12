@@ -1,4 +1,4 @@
-# cooldown-exempt
+# Cooldown Exempt
 
 [![CI](https://github.com/ysskrishna/cooldown-exempt/actions/workflows/ci.yml/badge.svg)](https://github.com/ysskrishna/cooldown-exempt/actions/workflows/ci.yml)
 [![GitHub release](https://img.shields.io/github/v/release/ysskrishna/cooldown-exempt)](https://github.com/ysskrishna/cooldown-exempt/releases)
@@ -210,7 +210,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow. Releases are published 
 
 ## Built and maintained by
 
-cooldown-exempt is built and maintained by:
+Cooldown Exempt is built and maintained by:
 
 | | Name | GitHub | Role |
 |---|------|--------|------|
