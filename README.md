@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/ysskrishna/cooldown-exempt/actions/workflows/ci.yml/badge.svg)](https://github.com/ysskrishna/cooldown-exempt/actions/workflows/ci.yml)
 [![GitHub release](https://img.shields.io/github/v/release/ysskrishna/cooldown-exempt)](https://github.com/ysskrishna/cooldown-exempt/releases)
+[![GitHub Marketplace](https://img.shields.io/badge/Marketplace-Cooldown%20Exempt-blue?logo=github)](https://github.com/marketplace/actions/cooldown-exempt)
 [![PyPI](https://img.shields.io/pypi/v/cooldown-exempt)](https://pypi.org/project/cooldown-exempt/)
 [![PyPI Downloads](https://static.pepy.tech/personalized-badge/cooldown-exempt?period=total&units=INTERNATIONAL_SYSTEM&left_color=GREY&right_color=BLUE&left_text=downloads)](https://pepy.tech/projects/cooldown-exempt)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/ysskrishna/cooldown-exempt/blob/main/LICENSE)
@@ -98,6 +99,8 @@ The exit code is `1`, so CI turns red until someone reviews it.
 | 3 | Could not check everything (OSV or PyPI unreachable) and nothing worse was found. `--allow-errors` turns this into 0 |
 
 ### GitHub Action
+
+Also listed on the [GitHub Marketplace](https://github.com/marketplace/actions/cooldown-exempt).
 
 ```yaml
 - uses: actions/checkout@v5
