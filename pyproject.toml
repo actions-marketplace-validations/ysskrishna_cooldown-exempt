@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cooldown-exempt"
+dynamic = ["version"]
+description = "Find security fixes your uv dependency cooldown is hiding and propose the narrowest exclude-newer-package exemption for each"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Y. Siva Sai Krishna", email = "sivasaikrishnassk@gmail.com" }]
+keywords = ["uv", "exclude-newer", "dependency-cooldown", "supply-chain", "security", "osv", "pypi", "vulnerability", "github-action"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Operating System :: OS Independent",
+  "Topic :: Security",
+  "Topic :: Software Development :: Build Tools",
+]
+dependencies = [
+  "packaging>=21.0",
+  "tomli>=2.0; python_version < '3.11'",
+]
+
+[dependency-groups]
+dev = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://github.com/ysskrishna/cooldown-exempt"
+Repository = "https://github.com/ysskrishna/cooldown-exempt.git"
+Issues = "https://github.com/ysskrishna/cooldown-exempt/issues"
+Changelog = "https://github.com/ysskrishna/cooldown-exempt/blob/main/CHANGELOG.md"
+
+[project.scripts]
+cooldown-exempt = "cooldown_exempt.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "cooldown_exempt.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["live: talks to the real OSV and PyPI APIs (set COOLDOWN_EXEMPT_LIVE=1)"]
+addopts = "-q"

@@ -1,0 +1,128 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (${{ matrix.os }}, Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ["3.9", "3.11", "3.13", "3.14"]
+        include:
+          - os: macos-latest
+            python-version: "3.14"
+          - os: windows-latest
+            python-version: "3.14"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: uv sync --locked --dev
+
+      - name: Run tests
+        run: uv run pytest
+
+  live:
+    name: Live tests (OSV, PyPI and uv, read-only)
+    # Network flakiness must not block merges.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: uv sync --locked --dev
+
+      - name: Run live tests
+        run: uv run pytest tests/test_live.py tests/test_live_uv.py
+        env:
+          COOLDOWN_EXEMPT_LIVE: "1"
+
+  package:
+    name: Build and install the package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        with:
+          enable-cache: false
+
+      - name: Build
+        run: uv build
+
+      - name: Check metadata
+        run: uvx twine check --strict dist/*
+
+      - name: Install the wheel in a fresh venv and run it
+        run: |
+          uv venv "$RUNNER_TEMP/venv"
+          uv pip install --python "$RUNNER_TEMP/venv/bin/python" dist/*.whl
+          "$RUNNER_TEMP/venv/bin/cooldown-exempt" --version
+          "$RUNNER_TEMP/venv/bin/cooldown-exempt" examples/demo --fail-on never --allow-errors
+
+  action:
+    name: Action self-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Run the action on the demo project
+        id: demo
+        uses: ./
+        with:
+          working-directory: examples/demo
+          fail-on: never
+          allow-errors: "true"
+          sarif-output: cooldown-exempt.sarif
+
+      - name: Check the action outputs
+        env:
+          BLOCKED: ${{ steps.demo.outputs.blocked-count }}
+          EXEMPTIONS: ${{ steps.demo.outputs.exemptions }}
+          EXIT_CODE: ${{ steps.demo.outputs.exit-code }}
+          REPORT: ${{ steps.demo.outputs.report-path }}
+        run: |
+          echo "blocked=$BLOCKED exemptions=$EXEMPTIONS exit-code=$EXIT_CODE"
+          [ "$EXIT_CODE" = "0" ]
+          [[ "$BLOCKED" =~ ^[0-9]+$ ]]
+          test -s "$REPORT"
+          test -s cooldown-exempt.sarif

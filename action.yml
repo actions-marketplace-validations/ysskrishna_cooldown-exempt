@@ -1,0 +1,108 @@
+name: cooldown-exempt
+description: "Find security fixes your uv dependency cooldown hides and propose the narrowest exclude-newer-package exemption for each."
+author: ysskrishna
+branding:
+  icon: shield
+  color: green
+inputs:
+  working-directory:
+    description: Directory that holds uv.lock (or requirements.txt) and pyproject.toml / uv.toml.
+    default: "."
+  lock-file:
+    description: Path to uv.lock, relative to working-directory. Default is auto-detect (uv.lock, else requirements.txt).
+    default: ""
+  requirements:
+    description: Path to a pinned requirements.txt (as written by uv pip compile), relative to working-directory. Used instead of lock-file.
+    default: ""
+  config:
+    description: pyproject.toml or uv.toml holding the cooldown. Default is ./uv.toml, else ./pyproject.toml.
+    default: ""
+  cooldown:
+    description: Override the cooldown, for example "7 days" or "2026-10-15T00:00:00Z".
+    default: ""
+  fail-on:
+    description: "When to fail the step: blocked (a fix is hidden by the cooldown, default), fixable (any vulnerable package that has a fix), any, or never."
+    default: blocked
+  allow-errors:
+    description: Set to "true" to pass even if OSV or PyPI could not be reached for some packages. Default is to fail with exit code 3 so a silent outage is not mistaken for a clean scan.
+    default: "false"
+  allow-prereleases:
+    description: Set to "true" to accept a pre-release as the fixed version.
+    default: "false"
+  ignore:
+    description: Space or comma separated advisory ids or aliases (GHSA-..., CVE-..., PYSEC-...) to ignore.
+    default: ""
+  sarif-output:
+    description: If set, write a SARIF 2.1.0 file to this path (relative to the workspace) that you can pass to github/codeql-action/upload-sarif.
+    default: ""
+  setup-python:
+    description: Set to "false" if the job already has a Python 3.9+ on PATH and you do not want this action to run actions/setup-python.
+    default: "true"
+  python-version:
+    description: Python version for actions/setup-python.
+    default: "3.12"
+outputs:
+  blocked-count:
+    description: Number of packages whose security fix is hidden by the cooldown.
+    value: ${{ steps.run.outputs.blocked-count }}
+  exemptions:
+    description: JSON object of package -> proposed exclude-newer-package timestamp.
+    value: ${{ steps.run.outputs.exemptions }}
+  report-path:
+    description: Path of the JSON report written by this action.
+    value: ${{ steps.run.outputs.report-path }}
+  exit-code:
+    description: Exit code of cooldown-exempt (0 ok, 1 blocked/fixable found, 2 bad input, 3 could not verify everything).
+    value: ${{ steps.run.outputs.exit-code }}
+runs:
+  using: composite
+  steps:
+    - if: ${{ inputs.setup-python != 'false' }}
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+    - id: run
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        CE_ACTION_PATH: ${{ github.action_path }}
+        CE_LOCK: ${{ inputs.lock-file }}
+        CE_REQUIREMENTS: ${{ inputs.requirements }}
+        CE_CONFIG: ${{ inputs.config }}
+        CE_COOLDOWN: ${{ inputs.cooldown }}
+        CE_FAIL_ON: ${{ inputs.fail-on }}
+        CE_ALLOW_ERRORS: ${{ inputs.allow-errors }}
+        CE_PRERELEASES: ${{ inputs.allow-prereleases }}
+        CE_IGNORE: ${{ inputs.ignore }}
+        CE_SARIF: ${{ inputs.sarif-output }}
+        CE_WORKSPACE: ${{ github.workspace }}
+      run: |
+        set -uo pipefail
+        python3 -m pip install --quiet --disable-pip-version-check "$CE_ACTION_PATH" || { echo "::error title=cooldown-exempt::could not install cooldown-exempt"; exit 2; }
+        tmp="${RUNNER_TEMP:-/tmp}"
+        report="$tmp/cooldown-exempt-report.json"
+        summary="$tmp/cooldown-exempt-summary.md"
+        args=(--json-out "$report" --markdown-out "$summary" --github-annotations --fail-on "$CE_FAIL_ON")
+        [ -n "$CE_LOCK" ] && args+=(--lock "$CE_LOCK")
+        [ -n "$CE_REQUIREMENTS" ] && args+=(--requirements "$CE_REQUIREMENTS")
+        [ -n "$CE_CONFIG" ] && args+=(--config "$CE_CONFIG")
+        [ -n "$CE_COOLDOWN" ] && args+=(--cooldown "$CE_COOLDOWN")
+        [ "$CE_ALLOW_ERRORS" = "true" ] && args+=(--allow-errors)
+        [ "$CE_PRERELEASES" = "true" ] && args+=(--allow-prereleases)
+        if [ -n "$CE_SARIF" ]; then args+=(--sarif-out "$CE_WORKSPACE/$CE_SARIF"); fi
+        for id in ${CE_IGNORE//,/ }; do args+=(--ignore "$id"); done
+        cooldown-exempt "${args[@]}"
+        code=$?
+        [ -f "$summary" ] && cat "$summary" >> "$GITHUB_STEP_SUMMARY"
+        blocked=0; exemptions='{}'
+        if [ -f "$report" ]; then
+          blocked=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["summary"]["blocked"])' "$report")
+          exemptions=$(python3 -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1]))["exemptions"]))' "$report")
+        fi
+        {
+          echo "blocked-count=$blocked"
+          echo "exemptions=$exemptions"
+          echo "report-path=$report"
+          echo "exit-code=$code"
+        } >> "$GITHUB_OUTPUT"
+        exit $code

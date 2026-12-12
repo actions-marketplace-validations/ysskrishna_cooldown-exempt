@@ -1,0 +1,24 @@
+# Copy to .github/workflows/cooldown-exempt.yml
+name: cooldown-exempt
+on:
+  pull_request:
+    paths: ["uv.lock", "pyproject.toml", "uv.toml"]
+  schedule:
+    - cron: "17 6 * * *"      # daily: a fix can land while your lockfile does not change
+permissions:
+  contents: read
+  security-events: write       # only needed for the SARIF upload below
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ysskrishna/cooldown-exempt@v1
+        with:
+          fail-on: blocked
+          sarif-output: cooldown-exempt.sarif
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always() && hashFiles('cooldown-exempt.sarif') != ''
+        with:
+          sarif_file: cooldown-exempt.sarif
+          category: cooldown-exempt
