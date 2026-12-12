@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-13
+
+### Changed
+
+- Use the Title Case product name in the Action and package listings
+
 ## [1.0.0] - 2026-12-13
 
 ### Added
@@ -21,5 +27,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GitHub Action (`ysskrishna/cooldown-exempt@v1`) with job summary, SARIF and outputs `blocked-count`, `exemptions`, `report-path` and `exit-code`
 - Python 3.9+
 
-[Unreleased]: https://github.com/ysskrishna/cooldown-exempt/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/ysskrishna/cooldown-exempt/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/ysskrishna/cooldown-exempt/releases/tag/v1.0.1
 [1.0.0]: https://github.com/ysskrishna/cooldown-exempt/releases/tag/v1.0.0
