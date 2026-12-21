@@ -5,6 +5,8 @@
 [![GitHub Marketplace](https://img.shields.io/badge/Marketplace-Cooldown%20Exempt-blue?logo=github)](https://github.com/marketplace/actions/cooldown-exempt)
 [![PyPI](https://img.shields.io/pypi/v/cooldown-exempt)](https://pypi.org/project/cooldown-exempt/)
 [![PyPI Downloads](https://static.pepy.tech/personalized-badge/cooldown-exempt?period=total&units=INTERNATIONAL_SYSTEM&left_color=GREY&right_color=BLUE&left_text=downloads)](https://pepy.tech/projects/cooldown-exempt)
+[![Context7](https://img.shields.io/badge/Context7-docs-18181B)](https://context7.com/ysskrishna/cooldown-exempt)
+[![Ask DeepWiki](https://img.shields.io/badge/DeepWiki-ask-18181B)](https://deepwiki.com/ysskrishna/cooldown-exempt)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/ysskrishna/cooldown-exempt/blob/main/LICENSE)
 [![Author site](https://img.shields.io/badge/author-ysskrishna.space-informational)](https://ysskrishna.space)
 
