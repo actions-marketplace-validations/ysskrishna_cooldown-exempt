@@ -53,7 +53,7 @@ Run against [`examples/demo`](examples/demo), a project with certifi locked unde
 
 ```console
 $ cooldown-exempt examples/demo
-cooldown-exempt 1.0.1
+cooldown-exempt 1.0.2
 input:    examples/demo/uv.lock (1 packages checked, 1 skipped)
 cooldown: cutoff 2026-10-15T09:38:00Z
 result:   1 blocked by the cooldown
